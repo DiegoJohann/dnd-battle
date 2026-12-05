@@ -1,10 +1,11 @@
 import {
-    AfterViewInit,
+    ChangeDetectorRef,
     Component,
     ElementRef,
     EventEmitter,
     HostListener,
     Input,
+    OnDestroy,
     OnInit,
     Output,
     ViewChild,
@@ -35,8 +36,10 @@ import { ModalFocusTrapDirective } from '../../shared/modal-focus-trap.directive
 import { MODAL_ANIMATION_DIRECTIVES } from '../../shared/modal-animation.directive';
 
 const PAGE_SIZE = 20;
-const SEARCH_DEBOUNCE_MS = 300;
-const SEARCH_MIN_CHARS = 3;
+const SEARCH_DEBOUNCE_MS = 180;
+const SEARCH_MIN_CHARS = 1;
+const SUCCESS_MESSAGE_DURATION_MS = 3200;
+const ERROR_MESSAGE_DURATION_MS = 5600;
 
 @Component({
     selector: 'app-library-manager-modal',
@@ -51,14 +54,13 @@ const SEARCH_MIN_CHARS = 3;
     templateUrl: './library-manager-modal.html',
     styleUrl: './library-manager-modal.scss',
 })
-export class LibraryManagerModal implements OnInit, AfterViewInit {
+export class LibraryManagerModal implements OnInit, OnDestroy {
     @Input() combatantToSave: Combatant | undefined;
 
     @Output() close = new EventEmitter<void>();
     @Output() loadPresets = new EventEmitter<
         { presets: CombatantPreset[]; quantity: number; rollInitiative: boolean }[]
     >();
-    @Output() saveToLibrary = new EventEmitter<CombatantPreset>();
 
     libraryName = '';
     presets: CombatantPreset[] = [];
@@ -72,6 +74,7 @@ export class LibraryManagerModal implements OnInit, AfterViewInit {
     presetFormAc = 10;
     presetFormHp = 1;
     presetFormInitiativeBonus = 0;
+    presetFormSpellSlots: CombatantSpellSlotLevel[] = [];
 
     loadingPresetId: string | null = null;
     loadQuantity = 1;
@@ -82,21 +85,46 @@ export class LibraryManagerModal implements OnInit, AfterViewInit {
 
     importLoading = false;
 
+    activeView: 'browse' | 'manage' = 'browse';
+    showPresetForm = false;
+    confirmingDeletePresetId: string | null = null;
+
     searchQuery = '';
     visibleCount = PAGE_SIZE;
     private searchTimeout: ReturnType<typeof setTimeout> | null = null;
+    private messageTimeout: ReturnType<typeof setTimeout> | null = null;
     protected pendingSearchQuery = '';
 
-    @ViewChild('presetsScrollContainer') presetsScrollContainer!: ElementRef<HTMLElement>;
-    @ViewChild('nameInput') set nameInput(input: ElementRef<HTMLInputElement> | undefined) {
+    @ViewChild('searchInput') set searchInput(input: ElementRef<HTMLInputElement> | undefined) {
         if (!input) return;
         setTimeout(() => input.nativeElement.focus());
+    }
+    @ViewChild('presetNameInput') set presetNameInput(
+        input: ElementRef<HTMLInputElement> | undefined,
+    ) {
+        if (!input) return;
+
+        setTimeout(() => {
+            input.nativeElement.focus();
+            input.nativeElement.select();
+        });
+    }
+    @ViewChild('loadQuantityInput') set loadQuantityInput(
+        input: ElementRef<HTMLInputElement> | undefined,
+    ) {
+        if (!input) return;
+
+        setTimeout(() => {
+            input.nativeElement.focus();
+            input.nativeElement.select();
+        });
     }
 
     constructor(
         protected languageService: LanguageService,
         private libraryStorage: LibraryStorageService,
         private librarySerializer: LibrarySerializerService,
+        private changeDetector: ChangeDetectorRef,
     ) {}
 
     ngOnInit() {
@@ -112,13 +140,9 @@ export class LibraryManagerModal implements OnInit, AfterViewInit {
         }
     }
 
-    ngAfterViewInit() {
-        if (!this.combatantToSave) {
-            setTimeout(() => {
-                const input = document.querySelector<HTMLInputElement>('#library-name-input');
-                input?.focus();
-            });
-        }
+    ngOnDestroy() {
+        if (this.messageTimeout) clearTimeout(this.messageTimeout);
+        if (this.searchTimeout) clearTimeout(this.searchTimeout);
     }
 
     saveLibrary() {
@@ -154,15 +178,22 @@ export class LibraryManagerModal implements OnInit, AfterViewInit {
             armorClass: Math.max(1, this.presetFormAc),
             maxHp: Math.max(1, this.presetFormHp),
             initiativeBonus: this.presetFormInitiativeBonus,
+            spellSlots: this.presetFormSpellSlots.length
+                ? this.presetFormSpellSlots.map((slot) => ({ ...slot }))
+                : undefined,
         };
 
         this.presets = this.libraryStorage.savePreset(preset);
         this.clearPresetForm();
         this.resetPagination();
+        this.activeView = 'browse';
         this.setMessage('library.presetSaved', 'success');
     }
 
     editPreset(preset: CombatantPreset) {
+        this.activeView = 'manage';
+        this.showPresetForm = true;
+        this.confirmingDeletePresetId = null;
         this.editingPreset = preset;
         this.presetFormPresetName = preset.presetName;
         this.presetFormName = preset.name;
@@ -170,10 +201,21 @@ export class LibraryManagerModal implements OnInit, AfterViewInit {
         this.presetFormAc = preset.armorClass;
         this.presetFormHp = preset.maxHp;
         this.presetFormInitiativeBonus = preset.initiativeBonus;
+        this.presetFormSpellSlots = preset.spellSlots?.map((slot) => ({ ...slot })) ?? [];
     }
 
-    deletePreset(id: string) {
+    requestDeletePreset(id: string) {
+        this.confirmingDeletePresetId = id;
+        this.loadingPresetId = null;
+    }
+
+    cancelDeletePreset() {
+        this.confirmingDeletePresetId = null;
+    }
+
+    confirmDeletePreset(id: string) {
         this.presets = this.libraryStorage.deletePreset(id);
+        this.confirmingDeletePresetId = null;
 
         if (this.editingPreset?.id === id) {
             this.clearPresetForm();
@@ -188,7 +230,8 @@ export class LibraryManagerModal implements OnInit, AfterViewInit {
             this.loadingPresetId = null;
         } else {
             this.loadingPresetId = presetId;
-            this.loadQuantity = 1;
+            this.confirmingDeletePresetId = null;
+            this.loadQuantity = 2;
             this.loadRollInitiative = false;
         }
     }
@@ -206,6 +249,19 @@ export class LibraryManagerModal implements OnInit, AfterViewInit {
 
         this.loadingPresetId = null;
         this.setMessage('library.loaded', 'success');
+    }
+
+    addSinglePreset(preset: CombatantPreset) {
+        this.loadQuantity = 1;
+        this.loadRollInitiative = false;
+        this.confirmLoadPreset(preset);
+    }
+
+    openNewPresetForm() {
+        this.activeView = 'manage';
+        this.confirmingDeletePresetId = null;
+        this.clearPresetForm();
+        this.showPresetForm = true;
     }
 
     exportLibrary() {
@@ -265,6 +321,8 @@ export class LibraryManagerModal implements OnInit, AfterViewInit {
     }
 
     prefillFromCombatant(combatant: Combatant) {
+        this.activeView = 'manage';
+        this.showPresetForm = true;
         this.editingPreset = undefined;
         this.presetFormPresetName = combatant.name;
         this.presetFormName = '';
@@ -272,21 +330,7 @@ export class LibraryManagerModal implements OnInit, AfterViewInit {
         this.presetFormAc = combatant.armorClass;
         this.presetFormHp = combatant.maxHp;
         this.presetFormInitiativeBonus = combatant.initiative;
-    }
-
-    formatLibraryDate(value: string): string {
-        const date = new Date(value);
-
-        if (Number.isNaN(date.getTime())) return '';
-
-        return new Intl.DateTimeFormat(this.languageService.currentLanguage, {
-            dateStyle: 'short',
-            timeStyle: 'short',
-        }).format(date);
-    }
-
-    getPresetStats(preset: CombatantPreset): string {
-        return `CA ${preset.armorClass} · PV ${preset.maxHp} · Ini ${preset.initiativeBonus >= 0 ? '+' : ''}${preset.initiativeBonus}`;
+        this.presetFormSpellSlots = combatant.spellSlots?.map((slot) => ({ ...slot })) ?? [];
     }
 
     onSearchInput(value: string) {
@@ -299,6 +343,7 @@ export class LibraryManagerModal implements OnInit, AfterViewInit {
         this.searchTimeout = setTimeout(() => {
             this.searchQuery = this.pendingSearchQuery;
             this.visibleCount = PAGE_SIZE;
+            this.changeDetector.markForCheck();
         }, SEARCH_DEBOUNCE_MS);
     }
 
@@ -348,6 +393,22 @@ export class LibraryManagerModal implements OnInit, AfterViewInit {
     @HostListener('document:keydown.escape', ['$event'])
     handleEscape(event: Event) {
         event.preventDefault();
+
+        if (this.showDirtyConfirm) {
+            this.confirmImportCancel();
+            return;
+        }
+
+        if (this.loadingPresetId) {
+            this.loadingPresetId = null;
+            return;
+        }
+
+        if (this.confirmingDeletePresetId) {
+            this.cancelDeletePreset();
+            return;
+        }
+
         this.close.emit();
     }
 
@@ -366,12 +427,14 @@ export class LibraryManagerModal implements OnInit, AfterViewInit {
                 this.setMessage('library.invalidFile', 'error');
             } finally {
                 this.importLoading = false;
+                this.changeDetector.markForCheck();
             }
         };
 
         reader.onerror = () => {
             this.setMessage('library.invalidFile', 'error');
             this.importLoading = false;
+            this.changeDetector.markForCheck();
         };
 
         reader.readAsText(file);
@@ -382,6 +445,8 @@ export class LibraryManagerModal implements OnInit, AfterViewInit {
 
         this.libraryName = library.name;
         this.presets = library.presets;
+        this.activeView = 'browse';
+        this.showPresetForm = false;
 
         const savedLibrary = { id: crypto.randomUUID(), ...library };
 
@@ -400,6 +465,8 @@ export class LibraryManagerModal implements OnInit, AfterViewInit {
         this.presetFormAc = 10;
         this.presetFormHp = 1;
         this.presetFormInitiativeBonus = 0;
+        this.presetFormSpellSlots = [];
+        this.showPresetForm = false;
     }
 
     private resetPagination() {
@@ -409,8 +476,18 @@ export class LibraryManagerModal implements OnInit, AfterViewInit {
     }
 
     private setMessage(key: string, tone: 'success' | 'error') {
+        if (this.messageTimeout) clearTimeout(this.messageTimeout);
+
         this.messageKey = key;
         this.messageTone = tone;
+        this.messageTimeout = setTimeout(
+            () => {
+                this.messageKey = null;
+                this.messageTimeout = null;
+                this.changeDetector.markForCheck();
+            },
+            tone === 'error' ? ERROR_MESSAGE_DURATION_MS : SUCCESS_MESSAGE_DURATION_MS,
+        );
     }
 
     private defaultLibraryName(): string {
