@@ -239,5 +239,67 @@
         "saveAndLoad": "Save and import",
         "discard": "Discard and import",
         "searchPlaceholder": "Search by name..."
+    },
+    "landing": {
+        "hero": {
+            "badge": "D&D Combat Manager",
+            "title": "D&D Battle",
+            "subtitle": "Run combat encounters faster. Track initiative, HP, conditions, spell slots, and more — all in one place, right at the table.",
+            "cta": "Start Battle",
+            "visualPlaceholder": "App screenshot"
+        },
+        "features": {
+            "title": "Everything you need for combat",
+            "imagePlaceholder": "Screenshot",
+            "cards": {
+                "initiative": {
+                    "title": "Initiative Tracker",
+                    "description": "Automatic initiative sorting with a visual turn tracker. Advance turns with a click or keyboard shortcut."
+                },
+                "hp": {
+                    "title": "HP Management",
+                    "description": "Apply damage, healing, and temporary HP instantly. Temporary HP is consumed first. Visual state for downed combatants."
+                },
+                "conditions": {
+                    "title": "Conditions",
+                    "description": "All 20 D&D conditions with smart duration tracking — indefinite, start of turn, or timed turns that auto-expire."
+                },
+                "spellSlots": {
+                    "title": "Spell Slots",
+                    "description": "Track spell slot consumption per level. Quick-spend from the card, or manage all slots in a dedicated modal."
+                },
+                "encounters": {
+                    "title": "Encounters",
+                    "description": "Save, load, and export encounters as JSON. Never lose your battle state between sessions."
+                },
+                "keyboard": {
+                    "title": "Keyboard Shortcuts",
+                    "description": "Navigate turns, apply damage, and manage the battlefield without touching the mouse. Built for speed at the table."
+                }
+            }
+        },
+        "howItWorks": {
+            "title": "How it works",
+            "steps": {
+                "add": {
+                    "title": "Add combatants",
+                    "description": "Create players and NPCs with HP, AC, and initiative. Add groups of monsters with one action."
+                },
+                "initiative": {
+                    "title": "Set initiative",
+                    "description": "Roll or manually set initiative for each combatant. The tracker sorts automatically."
+                },
+                "battle": {
+                    "title": "Run the battle",
+                    "description": "Advance turns, apply damage and healing, track conditions — all with minimal clicks."
+                }
+            }
+        },
+        "cta": {
+            "title": "Ready to streamline your combat?",
+            "subtitle": "No account needed. Your data stays in your browser.",
+            "button": "Enter the Battle"
+        },
+        "footer": "D&D Battle — A combat manager for dungeon masters"
     }
 }

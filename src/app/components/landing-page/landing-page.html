@@ -1,0 +1,79 @@
+<div class="landing">
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <lucide-icon [img]="Dice5" [size]="16"></lucide-icon>
+                <span>{{ 'landing.hero.badge' | translate }}</span>
+            </div>
+            <h1 class="hero-title">
+                <span class="accent">{{ 'landing.hero.title' | translate }}</span>
+            </h1>
+            <p class="hero-subtitle">{{ 'landing.hero.subtitle' | translate }}</p>
+            <a routerLink="/battle" class="hero-cta">
+                <span>{{ 'landing.hero.cta' | translate }}</span>
+                <lucide-icon [img]="ChevronRight" [size]="18"></lucide-icon>
+            </a>
+        </div>
+        <div class="hero-visual">
+            <div class="hero-placeholder">
+                <span>{{ 'landing.hero.visualPlaceholder' | translate }}</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="features">
+        <h2 class="section-title">{{ 'landing.features.title' | translate }}</h2>
+        <div class="features-grid">
+            @for (feature of features; track feature.imageKey) {
+                <div class="feature-card">
+                    <div class="feature-image">
+                        <span>{{ 'landing.features.imagePlaceholder' | translate }}</span>
+                    </div>
+                    <div class="feature-body">
+                        <div class="feature-icon">
+                            <lucide-icon [img]="feature.icon" [size]="20"></lucide-icon>
+                        </div>
+                        <h3>{{ feature.titleKey | translate }}</h3>
+                        <p>{{ feature.descKey | translate }}</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="how-it-works">
+        <h2 class="section-title">{{ 'landing.howItWorks.title' | translate }}</h2>
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>{{ 'landing.howItWorks.steps.add.title' | translate }}</h3>
+                <p>{{ 'landing.howItWorks.steps.add.description' | translate }}</p>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>{{ 'landing.howItWorks.steps.initiative.title' | translate }}</h3>
+                <p>{{ 'landing.howItWorks.steps.initiative.description' | translate }}</p>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>{{ 'landing.howItWorks.steps.battle.title' | translate }}</h3>
+                <p>{{ 'landing.howItWorks.steps.battle.description' | translate }}</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="final-cta">
+        <h2>{{ 'landing.cta.title' | translate }}</h2>
+        <p>{{ 'landing.cta.subtitle' | translate }}</p>
+        <a routerLink="/battle" class="cta-button">
+            <span>{{ 'landing.cta.button' | translate }}</span>
+            <lucide-icon [img]="ChevronRight" [size]="18"></lucide-icon>
+        </a>
+    </section>
+
+    <footer class="landing-footer">
+        <p>{{ 'landing.footer' | translate }}</p>
+    </footer>
+</div>

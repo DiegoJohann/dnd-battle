@@ -239,5 +239,67 @@
         "saveAndLoad": "Guardar e importar",
         "discard": "Descartar e importar",
         "searchPlaceholder": "Buscar por nombre..."
+    },
+    "landing": {
+        "hero": {
+            "badge": "Gestor de Combate D&D",
+            "title": "D&D Battle",
+            "subtitle": "Ejecuta encuentros de combate más rápido. Sigue la iniciativa, PG, estados, espacios de conjuro y mucho más — todo en un solo lugar, directamente en la mesa.",
+            "cta": "Iniciar Batalla",
+            "visualPlaceholder": "Captura de la aplicación"
+        },
+        "features": {
+            "title": "Todo lo que necesitas para el combate",
+            "imagePlaceholder": "Captura de pantalla",
+            "cards": {
+                "initiative": {
+                    "title": "Rastreador de Iniciativa",
+                    "description": "Ordenación automática por iniciativa con un rastreador visual de turnos. Avanza turnos con un clic o un atajo de teclado."
+                },
+                "hp": {
+                    "title": "Gestión de PG",
+                    "description": "Aplica daño, curación y PG temporales al instante. Los PG temporales se consumen primero. Estado visual para combatientes derribados."
+                },
+                "conditions": {
+                    "title": "Estados",
+                    "description": "Los 20 estados de D&D con seguimiento inteligente de duración — indefinida, inicio de turno o turnos temporizados que expiran automáticamente."
+                },
+                "spellSlots": {
+                    "title": "Espacios de Conjuro",
+                    "description": "Sigue el consumo de espacios por nivel. Gastar rápido desde la tarjeta o gestionar todos en un modal dedicado."
+                },
+                "encounters": {
+                    "title": "Encuentros",
+                    "description": "Guarda, carga y exporta encuentros como JSON. Nunca pierdas el estado de la batalla entre sesiones."
+                },
+                "keyboard": {
+                    "title": "Atajos de Teclado",
+                    "description": "Navega turnos, aplica daño y gestiona el campo de batalla sin usar el mouse. Hecho para la velocidad en la mesa."
+                }
+            }
+        },
+        "howItWorks": {
+            "title": "Cómo funciona",
+            "steps": {
+                "add": {
+                    "title": "Añade combatientes",
+                    "description": "Crea jugadores y PNJ con PG, CA e iniciativa. Añade grupos de monstruos con una sola acción."
+                },
+                "initiative": {
+                    "title": "Define la iniciativa",
+                    "description": "Tira o define manualmente la iniciativa de cada combatiente. El rastreador ordena automáticamente."
+                },
+                "battle": {
+                    "title": "Ejecuta la batalla",
+                    "description": "Avanza turnos, aplica daño y curación, sigue estados — todo con el mínimo de clics."
+                }
+            }
+        },
+        "cta": {
+            "title": "¿Listo para optimizar tu combate?",
+            "subtitle": "Sin necesidad de cuenta. Tus datos se quedan en tu navegador.",
+            "button": "Entrar en la Batalla"
+        },
+        "footer": "D&D Battle — Un gestor de combate para directores de mazmorras"
     }
 }

@@ -1,12 +1,12 @@
 import { Component, afterNextRender, Injector } from '@angular/core';
-import { Battle } from './components/battle/battle';
+import { RouterOutlet } from '@angular/router';
 import { LanguageService } from './core/i18n/language.service';
 import { injectSpeedInsights } from '@vercel/speed-insights';
 import { inject } from '@vercel/analytics';
 
 @Component({
     selector: 'app-root',
-    imports: [Battle],
+    imports: [RouterOutlet],
     templateUrl: './app.html',
     styleUrl: './app.scss',
 })
