@@ -1,4 +1,5 @@
 import {
+    ChangeDetectorRef,
     Component,
     ElementRef,
     EventEmitter,
@@ -68,6 +69,7 @@ export class EncounterManagerModal implements OnInit {
         protected languageService: LanguageService,
         private encounterStorage: EncounterStorageService,
         private encounterSerializer: EncounterSerializerService,
+        private changeDetector: ChangeDetectorRef,
     ) {}
 
     ngOnInit() {
@@ -135,12 +137,14 @@ export class EncounterManagerModal implements OnInit {
                 this.setEncounterMessage('encounter.invalidFile', 'error');
             } finally {
                 input.value = '';
+                this.changeDetector.markForCheck();
             }
         };
 
         reader.onerror = () => {
             this.setEncounterMessage('encounter.invalidFile', 'error');
             input.value = '';
+            this.changeDetector.markForCheck();
         };
 
         reader.readAsText(file);

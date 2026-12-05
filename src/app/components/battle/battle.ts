@@ -144,6 +144,7 @@ export class Battle implements OnInit {
                         currentHp: preset.maxHp,
                         initiative,
                         alive: true,
+                        spellSlots: preset.spellSlots?.map((slot) => ({ ...slot })),
                     });
                 }
             }
